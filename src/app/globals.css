@@ -1,0 +1,127 @@
+@import "tailwindcss";
+
+:root {
+  --canvas: #FAF8F5;
+  --canvas-muted: #F3EFE8;
+  --surface: #FFFFFF;
+  --border-warm: #E8E2D9;
+  --border-strong: #D6CEC2;
+  --forest: #1B4332;
+  --forest-hover: #143326;
+  --forest-deep: #0F241B;
+  --forest-soft: #EBF2EE;
+  --terracotta: #C85A32;
+  --terracotta-hover: #AD4A26;
+  --terracotta-soft: #FBF0EB;
+  --gold: #B8860B;
+  --gold-light: #DFB858;
+  --gold-soft: #FAF4E4;
+  --ink: #1C1917;
+  --ink-secondary: #57534E;
+  --ink-muted: #78716C;
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-canvas-muted: var(--canvas-muted);
+  --color-surface: var(--surface);
+  --color-border-warm: var(--border-warm);
+  --color-border-strong: var(--border-strong);
+  --color-forest: var(--forest);
+  --color-forest-hover: var(--forest-hover);
+  --color-forest-deep: var(--forest-deep);
+  --color-forest-soft: var(--forest-soft);
+  --color-terracotta: var(--terracotta);
+  --color-terracotta-hover: var(--terracotta-hover);
+  --color-terracotta-soft: var(--terracotta-soft);
+  --color-gold: var(--gold);
+  --color-gold-light: var(--gold-light);
+  --color-gold-soft: var(--gold-soft);
+  --color-ink: var(--ink);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-ink-muted: var(--ink-muted);
+  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-fraunces), ui-serif, Georgia, Cambria, serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--canvas);
+  color: var(--ink);
+}
+
+body {
+  background-color: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+}
+
+@keyframes jy-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.jy-shimmer {
+  background: linear-gradient(
+    90deg,
+    #EFEAE2 0%,
+    #F7F4EE 50%,
+    #EFEAE2 100%
+  );
+  background-size: 200% 100%;
+  animation: jy-shimmer 1.6s ease-in-out infinite;
+}
+
+/* Subtle tactile card shadow */
+.jy-shadow-soft {
+  box-shadow: 0 10px 30px -14px rgba(28, 25, 23, 0.10), 0 2px 6px -2px rgba(28, 25, 23, 0.04);
+}
+
+.jy-shadow-hero {
+  box-shadow: 0 24px 60px -20px rgba(15, 36, 27, 0.24), 0 4px 14px -4px rgba(28, 25, 23, 0.08);
+}
+
+/* Clean custom range input styling for budget planner */
+input[type="range"].jy-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  background: #E8E2D9;
+  outline: none;
+}
+
+input[type="range"].jy-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: #1B4332;
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 2px 8px rgba(27, 67, 50, 0.35);
+  cursor: pointer;
+}
+
+input[type="range"].jy-range::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: #1B4332;
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 2px 8px rgba(27, 67, 50, 0.35);
+  cursor: pointer;
+}
+
+@media print {
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+}

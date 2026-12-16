@@ -1,0 +1,176 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  // Pooled Neon URL for the Vercel runtime (host contains "-pooler").
+  url       = env("DATABASE_URL")
+  // Direct Neon URL for prisma db push / migrations (host has no "-pooler").
+  directUrl = env("DIRECT_URL")
+}
+
+enum PropertyType {
+  RESORT
+  BOUTIQUE_HOTEL
+  VILLA
+  HOMESTAY
+  HERITAGE
+}
+
+enum CharterCategory {
+  PRIVATE_JET
+  HELICOPTER
+  LUXURY_CAR
+}
+
+enum EnquiryStatus {
+  NEW
+  QUOTED
+  BOOKED
+  CLOSED
+}
+
+model Hotel {
+  id               String         @id @default(cuid())
+  slug             String         @unique
+  name             String
+  city             String
+  stateOrRegion    String
+  country          String         @default("India")
+  starRating       Int
+  guestRating      Float
+  reviewCount      Int            @default(0)
+  propertyType     PropertyType
+  shortDescription String
+  description      String         @db.Text
+  address          String
+  latitude         Float
+  longitude        Float
+  amenities        Json
+  highlights       Json
+  roomOptions      Json
+  images           Json
+  featured         Boolean        @default(false)
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  partnerPrices    PartnerPrice[]
+
+  @@index([city])
+  @@index([country])
+  @@index([featured])
+  @@index([propertyType])
+  @@index([starRating, guestRating])
+}
+
+model PartnerPrice {
+  id                String   @id @default(cuid())
+  hotelId           String
+  hotel             Hotel    @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  partnerName       String
+  roomName          String
+  priceInr          Int
+  taxesIncluded     Boolean  @default(false)
+  freeCancellation  Boolean  @default(false)
+  breakfastIncluded Boolean  @default(false)
+  deepLinkUrl       String   @db.Text
+  updatedAt         DateTime @updatedAt
+
+  @@unique([hotelId, partnerName, roomName])
+  @@index([hotelId, priceInr])
+  @@index([partnerName])
+}
+
+model ApiCache {
+  id        String   @id @default(cuid())
+  cacheKey  String   @unique
+  provider  String
+  payload   Json
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([expiresAt])
+  @@index([provider])
+}
+
+model AffiliateClick {
+  id          String   @id @default(cuid())
+  hotelSlug   String?
+  hotelName   String?
+  city        String?
+  partnerName String
+  targetUrl   String   @db.Text
+  subId       String?
+  userAgent   String?  @db.Text
+  createdAt   DateTime @default(now())
+
+  @@index([partnerName])
+  @@index([city])
+  @@index([createdAt])
+}
+
+model CharterEnquiry {
+  id                    String          @id @default(cuid())
+  referenceCode         String          @unique
+  category              CharterCategory
+  originCity            String
+  destinationCity       String
+  travelDate            String
+  returnDate            String?
+  passengers            Int
+  vehicleOrAircraftPref String?
+  estimatedBudgetInr    Int?
+  fullName              String
+  email                 String
+  phone                 String
+  notes                 String?         @db.Text
+  status                EnquiryStatus   @default(NEW)
+  adminNotes            String?         @db.Text
+  createdAt             DateTime        @default(now())
+  updatedAt             DateTime        @updatedAt
+
+  @@index([category, status])
+  @@index([createdAt])
+}
+
+model DestinationGuide {
+  id              String   @id @default(cuid())
+  slug            String   @unique
+  title           String
+  city            String
+  country         String   @default("India")
+  category        String
+  readTimeMinutes Int      @default(6)
+  coverImage      String
+  excerpt         String   @db.Text
+  contentMarkdown String   @db.Text
+  sections        Json
+  metaTitle       String
+  metaDescription String
+  published       Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([category, published])
+  @@index([city])
+  @@index([published, createdAt])
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  fullName  String
+  email     String
+  phone     String?
+  subject   String
+  message   String   @db.Text
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model SiteSetting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     String   @db.Text
+  updatedAt DateTime @updatedAt
+}
