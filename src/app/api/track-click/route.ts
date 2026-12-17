@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { withStayDetails } from "@/lib/partner-links";
 import { checkRateLimit, rateLimitExceededResponse } from "@/lib/ratelimit";
 import { resolveAffiliateLink } from "@/lib/travelpayouts";
 import { trackClickSchema } from "@/lib/validation";
@@ -45,7 +46,7 @@ export async function POST(request: Request) {
 
   try {
     const resolved = await resolveAffiliateLink({
-      targetUrl: data.targetUrl,
+      targetUrl: withStayDetails(data.targetUrl, request.headers.get("referer")),
       subId: generatedSubId,
       partnerName: data.partnerName,
     });
