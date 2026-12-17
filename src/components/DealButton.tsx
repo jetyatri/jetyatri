@@ -77,7 +77,7 @@ export function DealButton({
     if (popup && !popup.closed) {
       popup.location.href = destination;
     } else {
-      window.open(destination, "_blank", "noopener,noreferrer");
+      window.location.assign(destination); // popup blocked: use this tab
     }
   }
 

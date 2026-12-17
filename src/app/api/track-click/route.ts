@@ -47,7 +47,7 @@ export async function POST(request: Request) {
 
   try {
     const cleanUrl = data.hotelName && data.city
-      ? buildSearchUrl(data.partnerName, data.hotelName, data.city, request.headers.get("referer"))
+      ? buildSearchUrl(data.partnerName, data.hotelName, data.city, request.headers.get("referer"), data.hotelSlug?.startsWith("stay-") ? data.hotelSlug.slice(5) : undefined)
       : null;
     const cuelink = cleanUrl ? await convertWithCuelinks(cleanUrl) : null;
     const resolved = cuelink ? { redirectUrl: cuelink, source: "cuelinks" as const } : await resolveAffiliateLink({

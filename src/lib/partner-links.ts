@@ -2,7 +2,7 @@ import { CITY_CODES } from "@/lib/providers/stayapi";
 import { isoInDays } from "@/lib/providers/cache";
 
 // Clean search URL for MakeMyTrip, Goibibo or Agoda. Returns null for other partners.
-export function buildSearchUrl(partner: string, hotel: string, city: string, referer: string | null): string | null {
+export function buildSearchUrl(partner: string, hotel: string, city: string, referer: string | null, hotelId?: string): string | null {
   const p = partner.toLowerCase();
   let stay = new URLSearchParams();
   try { stay = new URL(referer ?? "").searchParams; } catch {}
@@ -19,6 +19,13 @@ export function buildSearchUrl(partner: string, hotel: string, city: string, ref
   const url = (base: string, params: Record<string, string>) => `${base}?${new URLSearchParams(params)}`;
   if (p.includes("makemytrip")) {
     const code = CITY_CODES[city.toLowerCase()];
+    // Live listings carry the MakeMyTrip hotel id, so open that exact hotel.
+    if (hotelId && /^\d+$/.test(hotelId) && code) {
+      return url("https://www.makemytrip.com/hotels/hotel-details/", {
+        hotelId, checkin: mdy(checkIn), checkout: mdy(checkOut), roomStayQualifier: `${guests}e0e`,
+        city: code, locusId: code, locusType: "city", country: "IN",
+      });
+    }
     return url("https://www.makemytrip.com/hotels/hotel-listing/", {
       checkin: mdy(checkIn), checkout: mdy(checkOut), roomStayQualifier: `${guests}e0e`, searchText: q, country: "IN",
       ...(code ? { city: code, locusId: code, locusType: "city" } : {}),

@@ -7,6 +7,11 @@ export function LiveStays({ stays }: { stays: LiveStay[] }) {
     <section className="mb-10">
       <h2 className="text-xl font-semibold">MakeMyTrip listings in {stays[0].city}</h2>
       <p className="mb-4 text-sm">Prices for {stays[0].checkIn} to {stays[0].checkOut}, 2 adults. Cached up to 24 hours; confirm on MakeMyTrip.</p>
+      <nav className="mb-4 flex flex-wrap gap-2 text-sm">
+        {["Goa", "Jaipur", "Udaipur", "Mumbai", "Bengaluru"].map((c) => (
+          <a key={c} href={`/hotels?city=${c}`} className="rounded-full border border-border-warm bg-white px-4 py-1">{c}</a>
+        ))}
+      </nav>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {stays.map((s) => (
           <article key={s.id} className="overflow-hidden rounded-2xl border border-border-warm bg-white">

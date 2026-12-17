@@ -132,7 +132,7 @@ export default async function HotelsPage({
       </div>
 
       <LiveHotelWidget />
-      <LiveStays stays={await getStays(city)} />
+      <LiveStays stays={await getStays(city || "Goa")} />
       <HotelFilters
         initialHotels={result.hotels}
         initialTotal={result.total}
