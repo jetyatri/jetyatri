@@ -15,6 +15,7 @@ import {
   Utensils,
 } from "lucide-react";
 import clsx from "clsx";
+import { CompareLivePrices } from "@/components/CompareLivePrices";
 import { DealButton } from "@/components/DealButton";
 import { Gallery } from "@/components/Gallery";
 import { HotelCard } from "@/components/HotelCard";
@@ -185,6 +186,7 @@ export default async function HotelDetailPage({
       <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12">
         <div className="space-y-10 lg:col-span-8">
           {/* Multi-Partner Price Comparison Table */}
+          <CompareLivePrices slug={hotel.slug} />
           <section
             id="compare-prices"
             className="scroll-mt-24 rounded-3xl border border-border-warm bg-white p-6 sm:p-7"

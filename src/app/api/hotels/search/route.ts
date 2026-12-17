@@ -1,3 +1,4 @@
+import { getStays } from "@/lib/providers/stayapi";
 import { NextResponse } from "next/server";
 import { searchHotels } from "@/lib/hotels";
 import { checkRateLimit, rateLimitExceededResponse } from "@/lib/ratelimit";
@@ -115,9 +116,10 @@ export async function GET(request: Request) {
       { useCache: true }
     );
 
+    const liveHotels = await getStays(d.city ?? "");
     return NextResponse.json(
       {
-        ok: true,
+        ok: true, liveHotels,
         ...result,
         query: {
           q: d.q ?? "",

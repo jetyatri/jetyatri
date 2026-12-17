@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { HotelFilters } from "@/components/HotelFilters";
+import { LiveStays } from "@/components/LiveStays";
+import { getStays } from "@/lib/providers/stayapi";
 import { LiveHotelWidget } from "@/components/LiveHotelWidget";
 import { CURATED_DESTINATIONS, SITE_CONFIG } from "@/lib/config";
 import { searchHotels } from "@/lib/hotels";
@@ -130,6 +132,7 @@ export default async function HotelsPage({
       </div>
 
       <LiveHotelWidget />
+      <LiveStays stays={await getStays(city)} />
       <HotelFilters
         initialHotels={result.hotels}
         initialTotal={result.total}

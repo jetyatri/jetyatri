@@ -1,23 +1,30 @@
-// Adds the visitor's dates and guests to plain OTA search links. Affiliate deep links are left alone.
-export function withStayDetails(target: string, referer: string | null): string {
-  try {
-    const url = new URL(target);
-    const stay = new URL(referer ?? "").searchParams;
-    const checkIn = stay.get("checkIn");
-    const checkOut = stay.get("checkOut");
-    const iso = /^\d{4}-\d{2}-\d{2}$/;
-    if (!checkIn || !checkOut || !iso.test(checkIn) || !iso.test(checkOut)) return target;
-    const guests = String(Number(stay.get("guests")) || 2);
-    const set = (values: Record<string, string>) =>
-      Object.entries(values).forEach(([k, v]) => url.searchParams.set(k, v));
-    const mdy = (d: string) => d.slice(5, 7) + d.slice(8) + d.slice(0, 4);
-    const host = url.hostname.replace(/^www\./, "");
-    if (host === "agoda.com") set({ checkIn, checkOut, adults: guests });
-    else if (host === "booking.com") set({ checkin: checkIn, checkout: checkOut, group_adults: guests });
-    else if (host === "trip.com") set({ checkin: checkIn, checkout: checkOut, adult: guests });
-    else if (host === "makemytrip.com") set({ checkin: mdy(checkIn), checkout: mdy(checkOut) });
-    return url.toString();
-  } catch {
-    return target;
+import { CITY_CODES } from "@/lib/providers/stayapi";
+import { isoInDays } from "@/lib/providers/cache";
+
+// Clean search URL for MakeMyTrip, Goibibo or Agoda. Returns null for other partners.
+export function buildSearchUrl(partner: string, hotel: string, city: string, referer: string | null): string | null {
+  const p = partner.toLowerCase();
+  let stay = new URLSearchParams();
+  try { stay = new URL(referer ?? "").searchParams; } catch {}
+  const iso = /^\d{4}-\d{2}-\d{2}$/;
+  let checkIn = stay.get("checkIn") ?? "";
+  let checkOut = stay.get("checkOut") ?? "";
+  if (!iso.test(checkIn) || !iso.test(checkOut) || checkIn < isoInDays(0) || checkOut <= checkIn) {
+    checkIn = isoInDays(14);
+    checkOut = isoInDays(16);
   }
+  const guests = String(Math.min(8, Math.max(1, Number(stay.get("guests")) || 2)));
+  const q = `${hotel} ${city}`;
+  const mdy = (d: string) => d.slice(5, 7) + d.slice(8) + d.slice(0, 4);
+  const url = (base: string, params: Record<string, string>) => `${base}?${new URLSearchParams(params)}`;
+  if (p.includes("makemytrip")) {
+    const code = CITY_CODES[city.toLowerCase()];
+    return url("https://www.makemytrip.com/hotels/hotel-listing/", {
+      checkin: mdy(checkIn), checkout: mdy(checkOut), roomStayQualifier: `${guests}e0e`, searchText: q, country: "IN",
+      ...(code ? { city: code, locusId: code, locusType: "city" } : {}),
+    });
+  }
+  if (p.includes("goibibo")) return url("https://www.goibibo.com/hotels/hotel-listing/", { checkin: checkIn, checkout: checkOut, adults: guests, query: q });
+  if (p.includes("agoda")) return url("https://www.agoda.com/search", { textToSearch: q, checkIn, checkOut, adults: guests, rooms: "1", currency: "INR" });
+  return null;
 }

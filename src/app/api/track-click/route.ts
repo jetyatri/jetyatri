@@ -1,7 +1,8 @@
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { withStayDetails } from "@/lib/partner-links";
+import { buildSearchUrl } from "@/lib/partner-links";
+import { convertWithCuelinks } from "@/lib/providers/cuelinks";
 import { checkRateLimit, rateLimitExceededResponse } from "@/lib/ratelimit";
 import { resolveAffiliateLink } from "@/lib/travelpayouts";
 import { trackClickSchema } from "@/lib/validation";
@@ -45,8 +46,12 @@ export async function POST(request: Request) {
     `jy_${(data.hotelSlug || "deal").slice(0, 28)}_${crypto.randomBytes(3).toString("hex")}`;
 
   try {
-    const resolved = await resolveAffiliateLink({
-      targetUrl: withStayDetails(data.targetUrl, request.headers.get("referer")),
+    const cleanUrl = data.hotelName && data.city
+      ? buildSearchUrl(data.partnerName, data.hotelName, data.city, request.headers.get("referer"))
+      : null;
+    const cuelink = cleanUrl ? await convertWithCuelinks(cleanUrl) : null;
+    const resolved = cuelink ? { redirectUrl: cuelink, source: "cuelinks" as const } : await resolveAffiliateLink({
+      targetUrl: cleanUrl ?? data.targetUrl,
       subId: generatedSubId,
       partnerName: data.partnerName,
     });
